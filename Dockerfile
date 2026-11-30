@@ -54,6 +54,7 @@ RUN echo "apk refresh ${APK_REFRESH}" >/dev/null \
 
 # Build. Compilers, headers, pnpm and the pnpm store never leave this stage.
 FROM alpine AS build
+SHELL ["/bin/ash", "-eo", "pipefail", "-c"]
 ARG APK_REFRESH=manual
 # hadolint ignore=DL3018
 RUN echo "apk refresh ${APK_REFRESH}" >/dev/null \
@@ -154,6 +155,11 @@ RUN for p in '*-linux-x64-gnu@*' '*-linux-arm64-gnu@*' '@img+sharp-linux-*' '@im
       -o -path '*/build/Release/obj.target' -o -path '*/build/Release/.deps' -o -path '*/build/Release/obj' \
       -o -path '*/sqlite3/deps' -o -path '*/sqlite3/src' \
     \) -prune -exec rm -rf {} + \
+ && arch="$(node -p process.arch)" \
+ && find node_modules/.pnpm -type d -name prebuilds -prune | while read -r d; do \
+      find "$d" -mindepth 1 -maxdepth 1 ! -name "linux-${arch}" -exec rm -rf {} +; \
+      find "$d" -name '*.glibc.node' -delete; \
+    done \
  && find /out/app -name '*.map' -type f -delete \
  && find /out/app -name '*.node' -type f -exec strip --strip-unneeded {} + \
  && rm -rf .next/cache .next/trace \

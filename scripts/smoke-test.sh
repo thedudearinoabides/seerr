@@ -16,11 +16,7 @@ hardened=(--read-only --cap-drop ALL --security-opt no-new-privileges --user 100
 
 config="$(mktemp -d)"
 chmod 0777 "$config"
-cleanup() {
-  docker rm -f "$name" >/dev/null 2>&1 || true
-  sudo rm -rf "$config" 2>/dev/null || rm -rf "$config" || true
-}
-trap cleanup EXIT
+trap 'docker rm -f "$name" >/dev/null 2>&1 || true; sudo rm -rf "$config" 2>/dev/null || rm -rf "$config" || true' EXIT
 
 # Start the container with the hardened options (plus any extra docker run
 # options given) and wait up to 3 minutes for /api/v1/status to answer 200.
@@ -92,9 +88,9 @@ caps="$(x "grep -E '^(Cap(Inh|Prm|Eff|Bnd|Amb)|NoNewPrivs)' /proc/1/status")"
 sockets="$(x 'netstat -lntu')"
 setuid="$(x 'find / -xdev -perm /6000 -type f 2>/dev/null')"
 shells="$(x "awk -F: '\$7 !~ /(nologin|false)\$/ {print \$1\":\"\$7}' /etc/passwd")"
-pkgmgrs="$(x 'for f in apk npm npx pnpm pnpx corepack yarn gcc cc make python3; do command -v "$f"; done')"
+pkgmgrs="$(x "for f in apk npm npx pnpm pnpx corepack yarn gcc cc make python3; do command -v \"\$f\"; done")"
 packages="$(x "awk -F: '/^P:/{p=\$2} /^V:/{print p\" \"\$2}' /lib/apk/db/installed")"
-du="$(x 'for d in /usr/lib /usr/share /app /app/node_modules /app/.next /app/dist /app/public; do du -sh "$d"; done')"
+du="$(x "for d in /usr/lib /usr/share /app /app/node_modules /app/.next /app/dist /app/public; do du -sh \"\$d\"; done")"
 written="$(x 'find /app/config -maxdepth 2 | sort')"
 nodever="$(x 'node --version')"
 
