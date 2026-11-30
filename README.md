@@ -45,8 +45,9 @@ pull request, daily, and on demand:
    never reach the final image. Two checked edits are made to
    `package.json`: the `preinstall` guard (`npx only-allow pnpm`) is
    dropped because there is no npm, and the overrides in
-   [pnpm-overrides.json](pnpm-overrides.json) are added. Seerr's own code is
-   not modified.
+   [pnpm-overrides.json](pnpm-overrides.json) are added, after which only
+   the overridden packages are re-resolved in the lockfile. Seerr's own code
+   is not modified.
 3. Runs the image with the hardened options below, an unprivileged UID and an
    empty `/app/config`, waits for `/api/v1/status`, checks it reports the
    release and commit, restarts it with `--init`, and checks both stop
@@ -65,6 +66,9 @@ pull request, daily, and on demand:
    vulnerability attestation, then tags the multi-arch manifest, attests its
    provenance, signs it with Sigstore (keyless, tied to this repository's
    workflow) and verifies the signatures.
+
+The image is about 102 MiB compressed per architecture (about 365 MiB
+unpacked), most of it Seerr's production Node.js dependencies.
 
 Each architecture builds on its own native GitHub runner (`ubuntu-24.04` and
 `ubuntu-24.04-arm`). A failed run never touches the tags already published.
