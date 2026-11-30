@@ -33,7 +33,8 @@ points to, and the build refuses it unless its SHA-256 matches the one
 recorded when the release was resolved. pnpm is the release Seerr's
 `package.json` names, checked against the npm registry's SHA-512 integrity
 value and then pinned by SHA-256 the same way. Dependencies are installed
-from Seerr's lockfile (`--frozen-lockfile`). Tag, commit, checksum and pnpm
+from Seerr's lockfile (`--frozen-lockfile`); only the packages named in
+`pnpm-overrides.json` are re-resolved first. Tag, commit, checksum and pnpm
 version are image labels. Images are only built and pushed from `main`, by
 this repository's workflow, in a protected environment. Every image is
 signed with Sigstore (keyless) and carries SLSA build provenance, an SBOM
