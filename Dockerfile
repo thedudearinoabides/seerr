@@ -137,8 +137,10 @@ RUN case "${SEERR_COMMIT}" in \
 # package.json (Seerr reads its version from it). Left out, as in Seerr's own
 # image: build-only native packages (SWC, TypeScript, ts-node), glibc
 # binaries pnpm installs alongside the musl ones, unused ace-builds,
-# country-flag-icons and heroicons variants, and source maps; also native
-# build leftovers. The Next.js cache directory points to /tmp, the only
+# country-flag-icons and heroicons variants, and source maps. Also left out
+# here: native build leftovers, prebuilt binaries for other platforms, and
+# TypeScript declarations and Markdown docs in node_modules (license files
+# stay). The Next.js cache directory points to /tmp, the only
 # writable place besides /app/config. config/DOCKER tells Seerr when no
 # volume is mounted over /app/config, so it can warn that data is not kept.
 RUN mkdir -p /out/app \
@@ -161,6 +163,9 @@ RUN for p in '*-linux-x64-gnu@*' '*-linux-arm64-gnu@*' '@img+sharp-linux-*' '@im
       find "$d" -name '*.glibc.node' -delete; \
     done \
  && find /out/app -name '*.map' -type f -delete \
+ && find node_modules/.pnpm -type f \( -name '*.d.ts' -o -name '*.d.mts' -o -name '*.d.cts' \
+      -o -name '*.tsbuildinfo' -o -name '*.md' -o -name '*.markdown' \) \
+      ! -iname 'licen[cs]e*' -delete \
  && find /out/app -name '*.node' -type f -exec strip --strip-unneeded {} + \
  && rm -rf .next/cache .next/trace \
  && ln -s /tmp .next/cache \

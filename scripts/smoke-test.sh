@@ -94,6 +94,7 @@ shells="$(x "awk -F: '\$7 !~ /(nologin|false)\$/ {print \$1\":\"\$7}' /etc/passw
 pkgmgrs="$(x "for f in apk npm npx pnpm pnpx corepack yarn gcc cc make python3; do command -v \"\$f\"; done")"
 packages="$(x "awk -F: '/^P:/{p=\$2} /^V:/{print p\" \"\$2}' /lib/apk/db/installed")"
 du="$(x "for d in /usr/lib /usr/share /app /app/node_modules /app/.next /app/dist /app/public; do du -sh \"\$d\"; done")"
+biggest="$(x 'du -sk /app/node_modules/.pnpm/* | sort -rn | head -25')"
 written="$(x 'find /app/config -maxdepth 2 | sort')"
 nodever="$(x 'node --version')"
 
@@ -141,6 +142,9 @@ size="$(docker image inspect -f '{{.Size}}' "$image")"
   echo '```'; echo "</details>"
   echo "<details><summary>Disk use</summary>"; echo; echo '```'
   echo "$du"
+  echo '```'; echo "</details>"
+  echo "<details><summary>Largest Node.js packages (KiB)</summary>"; echo; echo '```'
+  echo "$biggest"
   echo '```'; echo "</details>"
   echo "<details><summary>Files written to /app/config</summary>"; echo; echo '```'
   echo "$written"
