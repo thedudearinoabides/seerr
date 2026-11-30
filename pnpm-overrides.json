@@ -1,0 +1,5 @@
+{
+  "_comment": "Dependency versions forced on top of Seerr's lockfile (pnpm.overrides) to fix vulnerabilities the scan gate finds in Seerr's third-party Node.js dependencies. Every entry in overrides needs a matching entry in reasons (CVE or advisory, why it is safe). Remove entries once Seerr ships the fix itself.",
+  "overrides": {},
+  "reasons": {}
+}

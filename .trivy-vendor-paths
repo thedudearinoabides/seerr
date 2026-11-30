@@ -1,0 +1,15 @@
+# Seerr's own files inside the image: the compiled server (dist), the built
+# web UI (.next) and its static files (public). Vulnerabilities in these are
+# fixed only by a new Seerr release, so the scan gate skips them. They are
+# still scanned and reported (run summary, report artifact, Security tab,
+# vuln attestation).
+# Not listed, so gated: /app/node_modules (Seerr's third-party Node.js
+# dependencies, fixed here with pnpm overrides when needed), Node.js and
+# every other Alpine package. One Trivy --skip-dirs pattern per line.
+
+/app/dist
+/app/dist/**
+/app/.next
+/app/.next/**
+/app/public
+/app/public/**

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directories: ["/", "/.github/actions/*"]
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+
+  # The Alpine base image (tag and digest) in the Dockerfile. Patch releases
+  # and digest updates only: Alpine 3.22 is the newest release whose nodejs
+  # package is Node.js 22, the major version Seerr supports (its
+  # package.json engines). Move to a newer Alpine release by hand when Seerr
+  # moves to a newer Node.js major.
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    ignore:
+      - dependency-name: alpine
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]

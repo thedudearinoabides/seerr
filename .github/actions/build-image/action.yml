@@ -1,0 +1,92 @@
+name: Build Seerr image
+description: >
+  Builds the image for one architecture from the upstream source of one
+  release commit and the pnpm release it names (both downloaded and checked
+  against their SHA-256 inside the Dockerfile). With push=false the image is
+  loaded locally as seerr:<version>; with push=true it is pushed by digest.
+  Both use the same inputs and cache, so they produce the same image.
+
+inputs:
+  arch:
+    required: true
+  version:
+    required: true
+  tag:
+    required: true
+  commit:
+    required: true
+  sha256:
+    required: true
+  pnpm-version:
+    required: true
+  pnpm-sha256:
+    required: true
+  source-date-epoch:
+    required: true
+  image:
+    description: registry image name (push only)
+    default: ""
+  push:
+    default: "false"
+  cache-write:
+    default: "false"
+
+outputs:
+  digest:
+    description: pushed manifest digest (push only)
+    value: ${{ steps.push.outputs.digest }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Buildx
+      uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+    - name: Build (load locally)
+      if: inputs.push != 'true'
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      env:
+        SOURCE_DATE_EPOCH: ${{ inputs.source-date-epoch }}
+      with:
+        context: .
+        platforms: linux/${{ inputs.arch }}
+        build-args: |
+          SEERR_VERSION=${{ inputs.version }}
+          SEERR_TAG=${{ inputs.tag }}
+          SEERR_COMMIT=${{ inputs.commit }}
+          SEERR_SHA256=${{ inputs.sha256 }}
+          PNPM_VERSION=${{ inputs.pnpm-version }}
+          PNPM_SHA256=${{ inputs.pnpm-sha256 }}
+          APK_REFRESH=${{ github.run_id }}
+        labels: |
+          org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+        tags: seerr:${{ inputs.version }}
+        load: true
+        provenance: false
+        cache-from: type=gha,scope=seerr-${{ inputs.arch }}
+        cache-to: ${{ inputs.cache-write == 'true' && format('type=gha,mode=max,scope=seerr-{0}', inputs.arch) || '' }}
+
+    - name: Build (push by digest)
+      id: push
+      if: inputs.push == 'true'
+      uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+      env:
+        SOURCE_DATE_EPOCH: ${{ inputs.source-date-epoch }}
+      with:
+        context: .
+        platforms: linux/${{ inputs.arch }}
+        build-args: |
+          SEERR_VERSION=${{ inputs.version }}
+          SEERR_TAG=${{ inputs.tag }}
+          SEERR_COMMIT=${{ inputs.commit }}
+          SEERR_SHA256=${{ inputs.sha256 }}
+          PNPM_VERSION=${{ inputs.pnpm-version }}
+          PNPM_SHA256=${{ inputs.pnpm-sha256 }}
+          APK_REFRESH=${{ github.run_id }}
+        labels: |
+          org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          org.opencontainers.image.revision=${{ github.sha }}
+        outputs: type=image,name=${{ inputs.image }},push-by-digest=true,name-canonical=true,push=true
+        provenance: false
+        cache-from: type=gha,scope=seerr-${{ inputs.arch }}
