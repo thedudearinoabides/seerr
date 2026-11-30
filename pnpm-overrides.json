@@ -1,5 +1,21 @@
 {
-  "_comment": "Dependency versions forced on top of Seerr's lockfile (pnpm.overrides) to fix vulnerabilities the scan gate finds in Seerr's third-party Node.js dependencies. Every entry in overrides needs a matching entry in reasons (CVE or advisory, why it is safe). Remove entries once Seerr ships the fix itself.",
-  "overrides": {},
-  "reasons": {}
+  "_comment": "Dependency versions forced on top of Seerr's lockfile (pnpm.overrides) to fix vulnerabilities the scan gate finds in Seerr's third-party Node.js dependencies. Every entry in overrides needs a matching entry in reasons (advisories, why it is safe). Remove entries once Seerr ships the fix itself. Each one is checked by the smoke test (Seerr builds, starts, migrates its database and serves the UI).",
+  "overrides": {
+    "next": "16.4.5",
+    "nodemailer@7": "10.2.1",
+    "nodemailer@9": "10.2.1",
+    "glob@10": "14.0.2",
+    "glob@13": "14.0.2",
+    "minimatch@9": "11.0.1",
+    "minimatch@10": "11.0.1"
+  },
+  "reasons": {
+    "next": "CVE-2026-119346, CVE-2026-119347, CVE-2026-119348, CVE-2026-119349, CVE-2026-119350, CVE-2026-119351, CVE-2026-119790 (MEDIUM) in next 16.4.2, which Seerr pins. 16.4.5 is a patch release of the same minor line.",
+    "nodemailer@7": "email-templates 13 pulls nodemailer 7.0.13: CVE-2026-82659, CVE-2026-82662, GHSA-2x7j-588g-ccc2, GHSA-v53p-9fqp-m79j (HIGH) and 15 MEDIUM advisories fixed by 10.1.4 at the latest. 10.2.1 is the version Seerr itself uses directly; email-templates only calls createTransport and sendMail, which are unchanged.",
+    "nodemailer@9": "preview-email and mailparser (pulled by email-templates) use nodemailer 9.1.1: CVE-2026-90776, GHSA-v53p-9fqp-m79j (HIGH) and 10 MEDIUM advisories fixed by 10.1.4 at the latest. 10.2.1 still exports nodemailer/lib/addressparser, the only internal module mailparser uses.",
+    "glob@10": "CVE-2026-118773 (MEDIUM), fixed only in glob 14.0.2. Used by typeorm to load entities and migrations; glob 14 keeps the CommonJS build and the glob.sync API typeorm calls.",
+    "glob@13": "CVE-2026-118773 (MEDIUM), fixed only in glob 14.0.2. Used by cacache (via node-gyp, not used at run time).",
+    "minimatch@9": "CVE-2026-118764 (MEDIUM), fixed only in minimatch 11.0.1. Pulled by glob 10, which is overridden to glob 14 (needs minimatch 11).",
+    "minimatch@10": "CVE-2026-118764 (MEDIUM), fixed only in minimatch 11.0.1. Pulled by glob 13, which is overridden to glob 14 (needs minimatch 11)."
+  }
 }

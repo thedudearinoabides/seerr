@@ -67,6 +67,9 @@ want_commit="$(docker image inspect -f '{{index .Config.Labels "dev.seerr.commit
 [ "$(jq -r .version <<<"$status")" = "$want_version" ] || { echo "status reports the wrong version" >&2; exit 1; }
 [ "$(jq -r .commitTag <<<"$status")" = "$want_commit" ] || { echo "status reports the wrong commit" >&2; exit 1; }
 
+# The SQLite database must have been created and migrated.
+docker exec "$name" test -s /app/config/db/db.sqlite3 || { echo "no database in /app/config/db" >&2; exit 1; }
+
 # The web UI must render, and the HEALTHCHECK command must pass from inside.
 ui="$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:${port}/")"
 [[ "$ui" =~ ^(200|307|308)$ ]] || { echo "web UI answered HTTP $ui" >&2; exit 1; }
