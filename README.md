@@ -26,7 +26,8 @@ What is different from the upstream image:
 
 ## How the image is made
 
-The [build workflow](.github/workflows/build.yaml) runs on every push, every
+The [build workflow](.github/workflows/build.yaml), which calls the shared
+[container-ci](https://github.com/thedudearinoabides/container-ci) pipeline, runs on every push, every
 pull request, daily, and on demand:
 
 1. Asks the GitHub API for the newest Seerr release (drafts and pre-releases
@@ -96,7 +97,9 @@ Image labels record the upstream release: `dev.seerr.tag`,
 
 ```sh
 cosign verify ghcr.io/thedudearinoabides/seerr:latest \
-  --certificate-identity-regexp '^https://github.com/thedudearinoabides/seerr/\.github/workflows/build\.yaml@refs/heads/main$' \
+  --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+  --certificate-github-workflow-repository thedudearinoabides/seerr \
+  --certificate-github-workflow-ref refs/heads/main \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
@@ -188,7 +191,8 @@ are published so you can decide for yourself:
 
   ```sh
   cosign verify-attestation --type vuln \
-    --certificate-identity-regexp '^https://github.com/thedudearinoabides/seerr/' \
+    --certificate-identity-regexp '^https://github\.com/thedudearinoabides/container-ci/\.github/workflows/image\.yaml@' \
+    --certificate-github-workflow-repository thedudearinoabides/seerr \
     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
     ghcr.io/thedudearinoabides/seerr:latest | jq -r .payload | base64 -d | jq .predicate
   ```

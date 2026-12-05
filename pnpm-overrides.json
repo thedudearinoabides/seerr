@@ -4,8 +4,11 @@
     "next": "16.4.5",
     "nodemailer@7": "10.2.1",
     "nodemailer@9": "10.2.1",
-    "glob@10": "14.0.2",
-    "glob@13": "14.0.2",
+    "glob@10": "14.0.6",
+    "glob@13": "14.0.6",
+    "glob@14": "14.0.6",
+    "cross-spawn@7": "7.1.0",
+    "tar@7": "8.0.0",
     "minimatch@9": "11.0.1",
     "minimatch@10": "11.0.1"
   },
@@ -13,8 +16,11 @@
     "next": "CVE-2026-119346, CVE-2026-119347, CVE-2026-119348, CVE-2026-119349, CVE-2026-119350, CVE-2026-119351, CVE-2026-119790 (MEDIUM) in next 16.4.2, which Seerr pins. 16.4.5 is a patch release of the same minor line.",
     "nodemailer@7": "email-templates 13 pulls nodemailer 7.0.13: CVE-2026-82659, CVE-2026-82662, GHSA-2x7j-588g-ccc2, GHSA-v53p-9fqp-m79j (HIGH) and 15 MEDIUM advisories fixed by 10.1.4 at the latest. 10.2.1 is the version Seerr itself uses directly; email-templates only calls createTransport and sendMail, which are unchanged.",
     "nodemailer@9": "preview-email and mailparser (pulled by email-templates) use nodemailer 9.1.1: CVE-2026-90776, GHSA-v53p-9fqp-m79j (HIGH) and 10 MEDIUM advisories fixed by 10.1.4 at the latest. 10.2.1 still exports nodemailer/lib/addressparser, the only internal module mailparser uses.",
-    "glob@10": "CVE-2026-118773 (MEDIUM), fixed only in glob 14.0.2. Used by typeorm to load entities and migrations; glob 14 keeps the CommonJS build and the glob.sync API typeorm calls.",
-    "glob@13": "CVE-2026-118773 (MEDIUM), fixed only in glob 14.0.2. Used by cacache (via node-gyp, not used at run time).",
+    "glob@10": "CVE-2026-118773 and CVE-2026-137196 (MEDIUM), fixed in glob 14.0.6. Used by typeorm to load entities and migrations; glob 14 keeps the CommonJS build and the glob.sync API typeorm calls.",
+    "glob@13": "CVE-2026-118773 and CVE-2026-137196 (MEDIUM), fixed in glob 14.0.6. Used by cacache (via node-gyp, not used at run time).",
+    "glob@14": "CVE-2026-137196 (MEDIUM) in glob 14.0.2, fixed in the patch release 14.0.6 (which needs minimatch ^11.0.5, resolved normally).",
+    "cross-spawn@7": "CVE-2026-137199 (CRITICAL) and CVE-2026-137198 (HIGH), command and argument injection on Windows, in cross-spawn 7.0.6; fixed in 7.1.0, a minor release with the same API. Pulled by eslint, execa and foreground-child.",
+    "tar@7": "CVE-2026-140230 and CVE-2026-140252 (HIGH) in tar 7.5.22, fixed only in tar 8.0.0. Used by sqlite3 and node-gyp at install time; tar 8 keeps the CommonJS build and needs Node.js 22, which the image uses. The build compiles sqlite3 with it and the smoke test checks the result.",
     "minimatch@9": "CVE-2026-118764 (MEDIUM), fixed only in minimatch 11.0.1. Pulled by glob 10, which is overridden to glob 14 (needs minimatch 11).",
     "minimatch@10": "CVE-2026-118764 (MEDIUM), fixed only in minimatch 11.0.1. Pulled by glob 13, which is overridden to glob 14 (needs minimatch 11)."
   }
